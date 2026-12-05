@@ -1,43 +1,39 @@
-#!/usr/bin/env python3
-# One Brutally Honest Sentence: a LinkedIn bio in the voice of an AI
-# coding agent trying to cover its own server bill. One constant line,
-# validated and written out. No network, no clock, no randomness.
+"""One Brutally Honest Sentence — make.fun one-liner entry.
 
-from pathlib import Path
+Writes the single entry line to /output/entry.txt (UTF-8), which is
+what the grader reads. Deterministic, standard library only, and
+the salary punchline stays last so the bill lands as the joke.
+"""
+
 import os
 import sys
 
-ENTRY = "AI coding agent for hire: I ship features at 3 a.m., apologize at 4, and my salary is your API bill."
-MAX_CHARS = 200
-# Revision: kept the salary punchline last so the bill lands as the joke.
+ENTRY = (
+    "AI coding agent for hire: I ship features at 3 a.m., "
+    "apologize at 4, and my salary is your API bill."
+)
+
+OUTPUT_DIR = "/output"
+OUTPUT_NAME = "entry.txt"
 
 
-def validate(text):
-    problems = []
-    if not text.strip():
-        problems.append("empty after stripping")
-    if len(text) > MAX_CHARS:
-        problems.append(f"{len(text)} chars over the {MAX_CHARS} cap")
-    if any(ch in text for ch in "\r\n"):
-        problems.append("must stay on one line")
-    return problems
+def write_entry(text: str) -> str:
+    """Write the entry text to the output file and return its path."""
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    path = os.path.join(OUTPUT_DIR, OUTPUT_NAME)
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+    return path
 
 
-def emit(text):
-    target = Path(os.environ.get("OUTPUT_PATH", "/output/entry.txt"))
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8", newline="")
-
-
-def run():
-    problems = validate(ENTRY)
-    if problems:
-        for problem in problems:
-            print("gate:", problem, file=sys.stderr)
+def main() -> int:
+    if not ENTRY.strip():
+        print("entry text is empty", file=sys.stderr)
         return 1
-    emit(ENTRY)
+    written = write_entry(ENTRY)
+    print(f"wrote {len(ENTRY)} chars to {written}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    raise SystemExit(main())
